@@ -1,6 +1,6 @@
 # Roadmap
 
-## Conversation development checkpoint — 2026-12-11
+## Conversation development checkpoint — 2026-12-25
 
 Distributed Information Tasks 1–3 are implemented: immutable scenarios,
 participant-specific context, standard-engine orchestration, source/allocation
@@ -26,12 +26,21 @@ persistence, CLI and Conversations web interface. See
 [conversation integration](trait_amplification_integration.md).
 Amplification remains off by default, requires authored profiles for every
 participant and rejects application-level synthetic Mock inputs. The frozen
-recognition benchmark explicitly excludes amplified runs. No improvement has
-been demonstrated; Task 4 controlled comparisons and behavioral review remain
-future work. No live experiment was executed for this integration.
-Later controlled comparisons should distinguish behavioral priorities from
-linguistic markers while preserving evidence discipline. Recognizability
-remains the primary quantitative evaluation goal; historical recognition
+recognition benchmark explicitly excludes amplified runs. Task 4.3 now closes
+the [committed protocol](trait_amplification_experimental_protocol.md) with a
+[qualitative review of the four original local conversations](trait_amplification_results.md).
+Both matched pairs have consistent captured inputs; the amplified Apprentice
+run reports gpt-6-luna on turns 0–1 and mai-code-2-flash thereafter, while the
+other three report only mai-code-2-flash. This is a material attribution confound.
+Sharper causal-involvement reasoning and support framing in Apprentice are
+promising, but behavioral differentiation remains weak, repetition persists and
+material evidence-handling errors occur in both conditions. The provisional
+recommendation is **refine**, retaining the off default; no improved
+recognizability or causal treatment benefit is established. This analysis used
+existing artifacts only, with no provider calls, regeneration, runtime changes
+or Dynamic Scenarios implementation. Any further generation or experimental
+extension needs a separate decision. Human blind evaluation remains required;
+recognizability is the primary quantitative goal, and historical recognition
 benchmarks and their approvals are unchanged. The sprint sections below retain
 their historical scope; conversation-provider progress does not establish a live
 investigation workflow or complete the final recognizability study.

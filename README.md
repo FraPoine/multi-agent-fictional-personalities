@@ -40,8 +40,16 @@ single-reply amplification mechanism. [Task 3](docs/trait_amplification_integrat
 integrates explicit off/behavioral_v1 selection, exact Persona binding, captured
 sources and persisted provenance into the standard pipeline, CLI and web UI.
 It is off by default; application Mock Personas are incompatible when enabled.
-Behavioral effects and experimental validation remain unverified.
-Recognizability remains the primary quantitative evaluation objective.
+[Task 4.3 findings](docs/trait_amplification_results.md) close the committed
+four-conversation qualitative comparison. Amplified Apprentice replies more
+clearly distinguish causal involvement from negligence, but behavioral separation
+remains weak, later plans repeat, and material evidence-handling errors persist.
+The amplified Apprentice run also changes reported Fusion models on turns 0–1,
+limiting attribution. The provisional recommendation is to refine, keeping
+amplification off by default. No improved recognizability or causal benefit is
+established; human evaluation remains required and is the primary quantitative
+objective. No new generation, runtime changes or Dynamic Scenarios implementation
+were part of this analysis.
 
 The normal investigation lobby exposes exactly three validated English demo
 cases, with only Demo 1 currently launchable. Demo 2 and Demo 3 remain fully
@@ -487,7 +495,8 @@ critical-path tests reject attempted network access.
 
 ## Current limitations
 
-- Conversation execution currently supports only the local `mock` provider.
+- Conversation execution supports local `mock` and Copilot; the reviewed live
+  conversations use Copilot Fusion Standard with recorded per-turn attribution.
 - Synthetic fixtures do not establish persona quality or recognizability.
 - OpenAI-backed conversation execution is not implemented or verified.
 - Conversations support Sherlock Holmes, Hercule Poirot, Professor Layton and
@@ -506,8 +515,8 @@ critical-path tests reject attempted network access.
   lead execution, scoring beyond the supplied Demo 1–2 definitions, or
   recognizability evaluation. Its implemented web UI is local, deterministic,
   mock-only, and process-local.
-- Real token usage, latency, request IDs, retries, and monetary costs are not
-  collected.
+- Copilot runs record reported usage, latency, request IDs and retries; these
+  do not establish monetary costs or disclose all internal Fusion routing.
 
 ## Future work
 
@@ -562,6 +571,8 @@ guaranteed to be committed.
 - [Trait Amplification behavioral profiles (Task 1)](docs/trait_amplification_profiles.md)
 - [Trait Amplification single-reply mechanism (Task 2)](docs/trait_amplification_runtime.md)
 - [Trait Amplification conversation integration (Task 3)](docs/trait_amplification_integration.md)
+- [Trait Amplification experimental protocol (Task 4)](docs/trait_amplification_experimental_protocol.md)
+- [Trait Amplification findings and closure (Task 4.3)](docs/trait_amplification_results.md)
 - [Roadmap](docs/roadmap.md)
 - [Sprint 4 plan](docs/sprint_4_plan.md)
 - [Sprint 4 smoke test](docs/sprint_4_smoke_test.md)
