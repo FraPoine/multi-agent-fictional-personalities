@@ -50,3 +50,16 @@ characters:
     persona_fixture_path: ../characters/kogoro/kogoro_persona_curated_candidate.json
     live_persona_path: ../characters/kogoro/kogoro_persona_curated_candidate.json
     mock_response_fixture_path: ../tests/fixtures/kogoro_agent_response.txt
+
+  - slug: little_prince
+    character_id: the_little_prince
+    display_name: The Little Prince
+    description: >-
+      A curious young traveler who asks direct questions about purpose, care,
+      and practical consequences, with independent judgment and room to learn.
+    corpus_path: ../characters/little_prince/corpus/persona_corpus.jsonl
+    # Manually curated from analytical summaries; examples are synthetic.
+    # Both conversation providers load this exact file.
+    persona_fixture_path: ../characters/little_prince/little_prince_persona_curated_v1.json
+    live_persona_path: ../characters/little_prince/little_prince_persona_curated_v1.json
+    mock_response_fixture_path: ../tests/fixtures/little_prince_agent_response.txt

@@ -1,0 +1,95 @@
+{
+  "character_id": "the_little_prince",
+  "research_date": "2026-12-25",
+  "repository_head_inspected": "826cb5a19e3c0cbc406d50e63520a24d908a2fd0",
+  "scope": "Only the original 1943 literary work; no adaptation dialogue.",
+  "text_reuse_policy": "The package includes no original French prose, no English translation passages, and no illustrations. Sources are linked, not reproduced.",
+  "source_entries": [
+    {
+      "source_id": "PGA_FRENCH_TRANSCRIPTION",
+      "title": "Le Petit Prince (French text; published 1943)",
+      "author_or_institution": "Antoine de Saint-Exupéry / Project Gutenberg Australia",
+      "url": "https://www.gutenberg.net.au/ebooks03/0300771h.html",
+      "kind": "accessible_full_French_text_transcription",
+      "publication": "Original work 1943; PGA transcription posted 2003, updated November 2023",
+      "language": "French (transcription of original-language work)",
+      "reliability": "high_for_content_medium_for_edition_exactness",
+      "firsthand_reviewed": true,
+      "translation": "No translation used to support textual findings. English analytical summaries are newly authored.",
+      "reuse_status": "Reading from Australia-hosted ebook; territorial copyright varies. Source not redistributed. The site does not provide legal clearance for distribution in all jurisdictions.",
+      "limitations": "No comparison against printed 1943 first-edition facsimile; digital transcription may contain mistakes."
+    },
+    {
+      "source_id": "OFFICIAL_ESTATE_BOOK",
+      "title": "Le Petit Prince — official book synopsis",
+      "author_or_institution": "Le Petit Prince official/rights-holder website",
+      "url": "https://www.lepetitprince.com/loeuvre/",
+      "kind": "official_synopsis",
+      "language": "French",
+      "reliability": "high_for_premise_not_speaker_style",
+      "firsthand_reviewed": true,
+      "reuse_status": "Short publisher synopsis accessible; only independent analytical paraphrases stored.",
+      "limitations": "Does not distinguish exact lines spoken by Prince, fox or narrator."
+    },
+    {
+      "source_id": "AMAB_WORK",
+      "title": "Le Petit Prince (1943)",
+      "author_or_institution": "Antoine de Saint Exupéry — author/heritage site",
+      "url": "https://www.antoinedesaintexupery.org/ouvrage/le-petit-prince-1943/",
+      "kind": "author_biography_and_editorial_synopsis",
+      "language": "French",
+      "reliability": "high_for_bibliography_and_story_overview",
+      "firsthand_reviewed": true,
+      "reuse_status": "Linked as bibliographical reference, not reproduced.",
+      "limitations": "Narrative summary, not primary chapter-level speaker evidence."
+    },
+    {
+      "source_id": "MORGAN_MANUSCRIPT",
+      "title": "The Little Prince: Manuscript and Drawings",
+      "author_or_institution": "Morgan Library & Museum",
+      "url": "https://www.themorgan.org/collection/little-prince",
+      "kind": "institutional_manuscript_collection",
+      "language": "English",
+      "reliability": "high_for_manuscript_and_publication_context",
+      "firsthand_reviewed": false,
+      "reuse_status": "Reference only; manuscripts/images not copied.",
+      "limitations": "A preliminary draft, not interchangeable with the published text. Direct page opening failed; catalogued from indexed search summary only."
+    },
+    {
+      "source_id": "BNF_RECORD",
+      "title": "Le Petit Prince — Bibliothèque nationale de France work record",
+      "author_or_institution": "Bibliothèque nationale de France",
+      "url": "https://data.bnf.fr/en/ark:/12148/cb11962706k",
+      "kind": "bibliographic_record",
+      "language": "French",
+      "reliability": "high_for_publication_metadata",
+      "firsthand_reviewed": false,
+      "reuse_status": "Bibliographic reference only.",
+      "limitations": "Does not independently validate individual character traits. Direct page opening failed; catalogued from indexed search summary only."
+    },
+    {
+      "source_id": "FRENCH_PUBLISHERS_RIGHTS",
+      "title": "Durée des droits d’auteur",
+      "author_or_institution": "Syndicat national de l’édition (France)",
+      "url": "https://www.sne.fr/editeur-et-auteur/duree-des-droits-dauteurs/",
+      "kind": "copyright_guidance",
+      "language": "French",
+      "reliability": "high_for_French_publisher_legal_context",
+      "firsthand_reviewed": true,
+      "reuse_status": "Explains France-specific original-work term; not a legal opinion on simulation or distribution.",
+      "limitations": "French rights calculation does not determine every jurisdiction or translation licence."
+    },
+    {
+      "source_id": "SWISS_COPYRIGHT_GUIDANCE",
+      "title": "Copyright on the work Le Petit Prince by Antoine de Saint-Exupéry",
+      "author_or_institution": "CCdigitallaw (Swiss higher-education copyright center)",
+      "url": "https://www.ccdigitallaw.ch/copyright-on-the-work-le-petit-prince-by-antoine-de-saint-exupery-the-complexity-of-the-different-national-copyright-laws-on-an-international-level/",
+      "kind": "copyright_education",
+      "language": "English",
+      "reliability": "medium_high_for_multijurisdiction_overview",
+      "firsthand_reviewed": true,
+      "reuse_status": "Reference only.",
+      "limitations": "Educational analysis, not a licence or tailored legal advice."
+    }
+  ]
+}

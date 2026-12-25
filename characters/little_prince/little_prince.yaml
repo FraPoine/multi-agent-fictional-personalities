@@ -1,0 +1,11 @@
+character:
+  id: the_little_prince
+  name: The Little Prince
+  stage: conversation_candidate
+  corpus_status: original_english_analytical_summaries_only
+  notes: >-
+    Fifth ordinary conversation agent, manually curated from 45 analytical
+    summaries covering 23 chapters of an inspected French online transcription.
+    The corpus is not spoken English; six Persona examples and the mock reply
+    are synthetic. No English lexical fidelity or recognizability validation.
+    No investigation support or validated Trait Amplification profile.

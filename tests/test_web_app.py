@@ -496,6 +496,7 @@ def test_default_catalog_controls_are_accessible_and_selected(
         ("character-poirot", "poirot"),
         ("character-layton", "layton"),
         ("character-kogoro", "kogoro"),
+        ("character-little_prince", "little_prince"),
     ]
     assert len({control_id for control_id, _ in controls}) == len(controls)
     for control_id, _ in controls:
@@ -509,6 +510,7 @@ def test_default_catalog_controls_are_accessible_and_selected(
     assert ">HP</span>" in response.text
     assert ">PL</span>" in response.text
     assert ">KM</span>" in response.text
+    assert ">TP</span>" in response.text
     catalog = load_character_catalog(REPOSITORY_ROOT / "configs/characters.yaml")
     for index, entry in enumerate(catalog.characters, start=1):
         card = re.search(
@@ -517,7 +519,7 @@ def test_default_catalog_controls_are_accessible_and_selected(
             re.DOTALL,
         )
         assert card is not None
-        assert f"participant-tone-{index}" in card.group()
+        assert f"participant-tone-{(index - 1) % 4 + 1}" in card.group()
         assert entry.display_name in card.group(1)
         assert entry.description in " ".join(unescape(card.group(1)).split())
 

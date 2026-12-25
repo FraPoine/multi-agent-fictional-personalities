@@ -51,6 +51,11 @@ established; human evaluation remains required and is the primary quantitative
 objective. No new generation, runtime changes or Dynamic Scenarios implementation
 were part of this analysis.
 
+The conversation catalog also includes [The Little Prince](characters/little_prince/README.md)
+as a fifth manually curated ordinary agent. Offline integration covers two- and
+five-agent unamplified runs; authored scenarios, Trait Amplification eligibility,
+investigators and frozen recognition benchmarks retain their existing restrictions.
+
 The normal investigation lobby exposes exactly three validated English demo
 cases, with only Demo 1 currently launchable. Demo 2 and Demo 3 remain fully
 integrated but are disabled pending refinement after the real agents work.
@@ -112,8 +117,9 @@ verified. A two-character technical mock pilot now exercises blind trial
 generation, local rating, response persistence, and analysis. It verifies the
 pipeline only. The final study targets four characters. Professor Layton and
 Kogoro Mori are integrated conversation candidates with manually curated Personas
-and summary-based evidence. A scientifically interpretable evaluation remains
-future work.
+and summary-based evidence. The Little Prince is a fifth ordinary conversation
+candidate; his technical integration does not expand the four-character study.
+A scientifically interpretable evaluation remains future work.
 
 Sprint 5 completed the generic offline foundation. It remains network-free and
 requires no API key, genuine rater responses, or live-provider measurements.
@@ -295,7 +301,7 @@ open page
 
 The form renders every character in the validated catalog and selects all
 currently available characters by default. A submission must contain at least
-two unique supported character slugs. All four supported characters are initially
+two unique supported character slugs. All five supported characters are initially
 selected. The turn count must be a whole number from `2` through `12`; a blank
 topic uses the default case. Choose Mock or Copilot and optionally specify a
 Copilot model. The prompt-variant selector defaults to `baseline_v1`; select
@@ -393,15 +399,22 @@ The required options are `--characters` (two or more unique supported slugs)
 and `--topic`. Optional arguments are `--turn-count` (default `6`),
 `--provider` (`mock` by default, or `copilot`), `--seed` (default `42`),
 `--output-root` (default `outputs`), and `--run-id` (otherwise generated). The
-supported conversation character slugs are `sherlock`, `poirot`, `layton`, and
-`kogoro`, in that order. Layton and Kogoro are manually curated candidates with
-summary-only corpora, available
+supported conversation character slugs are `sherlock`, `poirot`, `layton`,
+`kogoro`, and `little_prince`, in that order. Layton, Kogoro and The Little Prince
+are manually curated candidates with summary-only corpora, available
 through the existing mock CLI and mock/Copilot conversation service. See
 [Layton provenance and limitations](characters/layton/README.md) and the
 [Sprint 8.3 verification report](docs/sprint_8_3_completion.md). Investigation
 support remains limited to Sherlock and Poirot. See also
 [Kogoro provenance and limitations](characters/kogoro/README.md) and the
 [Sprint 8.4 verification report](docs/sprint_8_4_completion.md).
+The Little Prince uses 45 original English analytical summaries of French scene
+evidence and six synthetic Persona examples; these are not canonical English
+dialogue. See [provenance and limitations](characters/little_prince/README.md)
+and [offline integration verification](docs/little_prince_integration.md).
+Five-agent runs are ordinary unamplified conversations: authored Shared/Distributed
+scenarios still require exactly three participants, and the fifth character has
+no validated Trait Amplification profile. Frozen recognition benchmarks are unchanged.
 
 Copilot supports explicit fixed models and Fusion routing. Use
 `--copilot-selection-mode fixed --copilot-model <model>` for a fixed request,
@@ -499,9 +512,10 @@ critical-path tests reject attempted network access.
   conversations use Copilot Fusion Standard with recorded per-turn attribution.
 - Synthetic fixtures do not establish persona quality or recognizability.
 - OpenAI-backed conversation execution is not implemented or verified.
-- Conversations support Sherlock Holmes, Hercule Poirot, Professor Layton and
-  Kogoro Mori. Investigations remain restricted to Sherlock and Poirot; the two
-  manually curated conversation candidates have no recognizability validation.
+- Conversations support Sherlock Holmes, Hercule Poirot, Professor Layton,
+  Kogoro Mori and The Little Prince. Investigations remain restricted to Sherlock
+  and Poirot; the three manually curated conversation candidates have no
+  recognizability validation.
 - The technical mock pilot cannot establish persona recognizability or support
   scientific conclusions; real-provider outputs and responses from the
   pre-registered rater methodology are required before making persona-quality

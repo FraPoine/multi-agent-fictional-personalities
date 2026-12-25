@@ -137,10 +137,12 @@ def test_historical_assets_v2_checksums_and_coverage_totals() -> None:
     assert manifest['quality_gate']['primary_game_authentication'] is False
 
 
-def test_only_layton_live_configuration_changes() -> None:
+def test_layton_v2_preserves_other_original_catalog_entries() -> None:
     config = yaml.safe_load((ROOT / 'configs/characters.yaml').read_text())['characters']
     manifest = read(META / 'integration_manifest_v2.json')
-    assert [x for x in config if x['slug'] != 'layton'] == manifest['preserved_character_configurations']
+    # V2's historical manifest covers the original four entries; new candidates
+    # are checked by the current catalog/integration tests.
+    assert [x for x in config[:4] if x['slug'] != 'layton'] == manifest['preserved_character_configurations']
     layton = next(x for x in config if x['slug'] == 'layton')
     original = manifest['original_layton_configuration']
     assert {k:v for k,v in layton.items() if k != 'live_persona_path'} == {k:v for k,v in original.items() if k != 'live_persona_path'}

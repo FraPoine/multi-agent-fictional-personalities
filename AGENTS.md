@@ -25,7 +25,11 @@ later, and run experiments and investigation sessions afterward.
 
 - Conversation runtime characters: Sherlock Holmes, Hercule Poirot, Professor
   Layton, and Kogoro Mori (`kogoro_mouri`; Sprint 8.4). Layton and Kogoro are
-  manually curated candidates; see their `characters/` README files.
+  manually curated candidates; see their `characters/` README files. The Little
+  Prince (`the_little_prince`, slug `little_prince`) is the fifth ordinary
+  conversation candidate, with a manually curated Persona and analytical English
+  summaries of French scene evidence. No recognizability validation, investigation
+  integration or validated Trait Amplification profile is provided.
 - Investigation runtime characters remain Sherlock Holmes and Hercule Poirot.
 - Final evaluation target: four characters. Kogoro is integrated for conversations;
   scientific evaluation remains pending. Layton and Kogoro have no scientific

@@ -95,7 +95,7 @@ def test_editorial_corpus_schema_and_complete_provenance() -> None:
 
 def test_catalog_registers_fourth_character_with_separate_mock_reply() -> None:
     catalog = load_character_catalog(ROOT / "configs/characters.yaml")
-    assert tuple(entry.slug for entry in catalog.characters) == SLUGS
+    assert tuple(entry.slug for entry in catalog.characters[:4]) == SLUGS
     entry = catalog.characters[3]
     assert (entry.character_id, entry.display_name) == ("kogoro_mouri", "Kogoro Mori")
     assert entry.persona_fixture_path == PERSONA

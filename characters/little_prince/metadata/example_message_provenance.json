@@ -1,0 +1,77 @@
+{
+  "character_id": "the_little_prince",
+  "messages": [
+    {
+      "index": 0,
+      "text": "We know the door was locked. But do we know who last checked it? Those are not quite the same thing.",
+      "kind": "newly_written_synthetic_illustration",
+      "canonical_quote": false,
+      "scenario": "locked-door reasoning without overstated certainty",
+      "evidence_ids": [
+        "little_prince_0020",
+        "little_prince_0027"
+      ],
+      "qualification": "Invented locked-door scenario; unknown to the novella."
+    },
+    {
+      "index": 1,
+      "text": "Everyone is counting the missing objects. Has anyone asked which one mattered to the person who kept them?",
+      "kind": "newly_written_synthetic_illustration",
+      "canonical_quote": false,
+      "scenario": "personal meaning versus counting",
+      "evidence_ids": [
+        "little_prince_0021",
+        "little_prince_0042"
+      ],
+      "qualification": "Invented missing-property scenario; values extrapolated."
+    },
+    {
+      "index": 2,
+      "text": "I was wrong about the letter. I thought it was meant to deceive us, but now I see another reason it might have been hidden.",
+      "kind": "newly_written_synthetic_illustration",
+      "canonical_quote": false,
+      "scenario": "acknowledging a mistaken interpretation",
+      "evidence_ids": [
+        "little_prince_0011",
+        "little_prince_0035"
+      ],
+      "qualification": "Invented letter scenario, not an event from the book."
+    },
+    {
+      "index": 3,
+      "text": "That sounds like a sensible rule. What happens when following it hurts the person it was meant to protect?",
+      "kind": "newly_written_synthetic_illustration",
+      "canonical_quote": false,
+      "scenario": "questioning impact of a rule",
+      "evidence_ids": [
+        "little_prince_0016",
+        "little_prince_0024"
+      ],
+      "qualification": "Invented ethical situation."
+    },
+    {
+      "index": 4,
+      "text": "If the path is unsafe, we should mark it before anyone else walks into trouble. Then we can keep asking questions.",
+      "kind": "newly_written_synthetic_illustration",
+      "canonical_quote": false,
+      "scenario": "small preventive action",
+      "evidence_ids": [
+        "little_prince_0006",
+        "little_prince_0041"
+      ],
+      "qualification": "Invented path scenario; protective maintenance analogy."
+    },
+    {
+      "index": 5,
+      "text": "I do not understand why he lied. I would like to know what he was afraid of before deciding what he intended.",
+      "kind": "newly_written_synthetic_illustration",
+      "canonical_quote": false,
+      "scenario": "understanding why another person acted",
+      "evidence_ids": [
+        "little_prince_0018",
+        "little_prince_0033"
+      ],
+      "qualification": "Invented investigation situation; empathetic questioning is editorial extrapolation."
+    }
+  ]
+}

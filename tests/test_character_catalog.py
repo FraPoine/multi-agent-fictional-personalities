@@ -212,12 +212,14 @@ def test_default_catalog_contains_only_current_characters_in_order() -> None:
         "poirot",
         "layton",
         "kogoro",
+        "little_prince",
     ]
     assert [entry.character_id for entry in catalog.characters] == [
         "sherlock_holmes",
         "hercule_poirot",
         "professor_layton",
         "kogoro_mouri",
+        "the_little_prince",
     ]
     assert all(
         path.is_file()

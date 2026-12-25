@@ -1,0 +1,50 @@
+{
+  "checkpoint": "826cb5a19e3c0cbc406d50e63520a24d908a2fd0",
+  "corpus_entries": 45,
+  "distinct_chapters": 23,
+  "traits_count": 11,
+  "min_trait_coverage": 3,
+  "persona_schema_fields": [
+    "character_id",
+    "display_name",
+    "description",
+    "speaking_style",
+    "reasoning_style",
+    "personality_traits",
+    "behavior_rules",
+    "example_messages"
+  ],
+  "persona_example_messages": 6,
+  "evidence_map_elements": 34,
+  "provenance_entries": 45,
+  "source_inventory_entries": 7,
+  "directly_opened_source_pages": 5,
+  "online_primary_edition": "French digital transcription, not first-print facsimile",
+  "persona_content_words": 644,
+  "comparative_persona_words_at_inspected_head": {
+    "sherlock_holmes": 176,
+    "hercule_poirot": 628,
+    "professor_layton": 579,
+    "kogoro_mouri": 671
+  },
+  "validated": {
+    "pydantic_exact_eight_field_schema": true,
+    "unique_ids": true,
+    "seven_field_corpus_contract": true,
+    "no_embedded_original_dialogue": true,
+    "all_persona_fields_mapped": true,
+    "referenced_evidence_ids_present": true,
+    "each_trait_at_least_two_occurrences": true,
+    "separate_synthetic_example_provenance": true
+  },
+  "not_validated": [
+    "exact fidelity to first 1943 printing",
+    "English dialogic diction",
+    "translation copyright permissions",
+    "independent expert annotation",
+    "human recognizability",
+    "live model quality",
+    "empirically calibrated confidence scores"
+  ],
+  "disposition": "ready_for_constrained_offline_technical_integration_only"
+}
