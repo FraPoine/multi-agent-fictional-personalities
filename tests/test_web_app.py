@@ -432,7 +432,7 @@ def test_main_page_renders_without_creating_output(
 
     assert_html_response(response, 200)
     assert "Multi-Agent Fictional Personalities" in response.text
-    assert "New investigation" in response.text
+    assert "New conversation" in response.text
     assert "Sherlock Holmes" in response.text
     assert "Hercule Poirot" in response.text
     assert "mock provider" in response.text
@@ -450,7 +450,7 @@ def test_main_page_renders_without_creating_output(
         "data-transcript-body",
     ):
         assert loading_hook in response.text
-    assert "Awaiting case" in response.text
+    assert "Awaiting conversation" in response.text
     assert "status-label--completed" not in response.text
     assert 'class="message-card' not in response.text
     assert "Run ID" not in response.text
@@ -519,7 +519,7 @@ def test_default_catalog_controls_are_accessible_and_selected(
             re.DOTALL,
         )
         assert card is not None
-        assert f"participant-tone-{(index - 1) % 4 + 1}" in card.group()
+        assert f"participant-tone-{(index - 1) % 5 + 1}" in card.group()
         assert entry.display_name in card.group(1)
         assert entry.description in " ".join(unescape(card.group(1)).split())
 
@@ -1586,3 +1586,129 @@ def test_translated_text_uses_same_escaped_markdown_renderer(web_client, monkeyp
     assert "<img src=x" not in response.text
     assert "&lt;img" in response.text
     assert "<strong>testo</strong>" in response.text
+
+
+def test_five_tones_preserve_existing_colors_and_readable_fifth_contrast(web_client):
+    client, _ = web_client
+    css = client.get("/static/styles.css").text
+    colors = []
+    expected = ("#203b52", "#795c3d", "#315c4c", "#62547d")
+    for tone in range(1, 6):
+        block = re.search(rf'\.participant-tone-{tone}\s*\{{([^}}]+)\}}', css).group(1)
+        values = dict(re.findall(r'--participant-(\w+):\s*(#[0-9a-f]{6})', block))
+        colors.append(values["color"])
+        if tone <= 4:
+            assert values["color"] == expected[tone - 1]
+        else:
+            fifth = values
+    assert len(set(colors)) == 5
+
+    def luminance(color):
+        rgb = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        linear = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in rgb]
+        return sum(weight * value for weight, value in zip((0.2126, 0.7152, 0.0722), linear))
+
+    def contrast(a, b):
+        light, dark = sorted((luminance(a), luminance(b)), reverse=True)
+        return (light + 0.05) / (dark + 0.05)
+
+    assert contrast(fifth["color"], "#fdfbf7") >= 4.5
+    assert contrast(fifth["dark"], fifth["surface"]) >= 4.5
+    assert contrast(fifth["color"], fifth["surface"]) >= 4.5
+
+
+def test_initial_guidance_keeps_six_turns_and_neutral_conversation_wording(web_client):
+    client, _ = web_client
+    page = client.get("/").text
+    turns = re.search(r'<input\b[^>]*id="turn-count"[^>]*>', page).group()
+    assert 'value="6"' in turns
+    assert "10 turns give each character two messages" in page
+    assert "A turn is one agent message, not a complete round" in page
+    for obsolete in ("New investigation", "Investigation topic", "Investigation log", "Awaiting case"):
+        assert obsolete not in page
+    for hook in ("turn-recommendation", "scenario-compatibility", "amplification-compatibility", "translation-availability"):
+        tag = re.search(rf'<p\b[^>]*id="{hook}"[^>]*>', page).group()
+        assert 'role="status"' in tag and 'aria-live="polite"' in tag
+    for slug, supported in (("sherlock", "true"), ("poirot", "true"), ("layton", "true"), ("kogoro", "false"), ("little_prince", "false")):
+        tag = re.search(rf'<input\b[^>]*id="character-{slug}"[^>]*>', page).group()
+        assert f'data-amplification-supported="{supported}"' in tag
+    prince = re.search(r'<input\b[^>]*id="character-little_prince"[^>]*>', page).group()
+    assert 'data-mock-italian-supported="false"' in prince
+
+
+@pytest.mark.parametrize("count", (2, 3, 4, 5))
+def test_two_through_five_cards_match_transcript_tones_and_recommendations(web_client, count):
+    client, output_root = web_client
+    slugs = ["sherlock", "poirot", "layton", "kogoro", "little_prince"][:count]
+    response = client.post("/conversations", data={
+        "characters": slugs, "topic": TOPIC, "turn_count": str(count * 2),
+        "provider": "mock", "trait_amplification": "off", "output_language": "en",
+    })
+    assert_html_response(response, 200)
+    assert f"{count * 2} turns give each character two messages" in response.text
+    articles = re.findall(r'<article class="message-card ([^\"]+)">(.*?)</article>', response.text, re.S)
+    assert len(articles) == count * 2
+    for index, (tone, article) in enumerate(articles):
+        assert tone == f"participant-tone-{index % count + 1}"
+        if index % count == 4:
+            assert "The Little Prince" in article and "TP" in article
+    run = ConversationRun.model_validate_json(
+        (output_root / "conversations/runs" / extract_run_id(response.text) / "run.json").read_bytes()
+    )
+    assert run.turn_count == count * 2 and run.trait_amplification == "off"
+
+
+def test_validation_rerender_preserves_manually_entered_turns(web_client):
+    client, output_root = web_client
+    response = client.post("/conversations", data={
+        "characters": ["sherlock", "poirot", "layton", "kogoro", "little_prince"],
+        "topic": TOPIC, "turn_count": "7", "prompt_variant": "invalid",
+    })
+    assert_html_response(response, 400)
+    tag = re.search(r'<input\b[^>]*id="turn-count"[^>]*>', response.text).group()
+    assert 'value="7"' in tag and "10 turns give each character two messages" in response.text
+    assert_no_completed_run(output_root)
+
+
+def test_scenario_feedback_is_visible_without_javascript_and_keeps_five_selected(web_client):
+    client, output_root = web_client
+    response = client.post("/conversations", data={
+        "characters": ["sherlock", "poirot", "layton", "kogoro", "little_prince"],
+        "scenario_id": "missing_museum_register", "information_mode": "shared", "turn_count": "10",
+    })
+    assert_html_response(response, 400)
+    tag, message = re.search(r'(<p\b[^>]*id="scenario-compatibility"[^>]*>)(.*?)</p>', response.text, re.S).groups()
+    assert " hidden" not in tag and "5 are selected" in message
+    assert len(re.findall(r'<input\b[^>]*name="characters"[^>]*checked', response.text)) == 5
+    assert_no_completed_run(output_root)
+
+
+def test_amplification_feedback_is_visible_before_any_generation(web_client, monkeypatch):
+    client, output_root = web_client
+    monkeypatch.setattr(web_module, "run_conversation", lambda **kwargs: pytest.fail("must not generate"))
+    response = client.post("/conversations", data={
+        "characters": ["sherlock", "little_prince"], "topic": TOPIC, "turn_count": "4",
+        "provider": "copilot", "trait_amplification": "behavioral_v1",
+    })
+    assert_html_response(response, 400)
+    tag, message = re.search(r'(<p\b[^>]*id="amplification-compatibility"[^>]*>)(.*?)</p>', response.text, re.S).groups()
+    assert " hidden" not in tag and "no validated profile for The Little Prince" in message
+    assert_no_completed_run(output_root)
+
+
+def test_mock_italian_warning_preserves_requested_language_and_english_run(web_client):
+    client, output_root = web_client
+    response = client.post("/conversations", data={
+        "characters": ["sherlock", "little_prince"], "topic": TOPIC, "turn_count": "4",
+        "provider": "mock", "output_language": "it",
+    })
+    # Translation failure retains the existing HTTP status and English artifacts.
+    assert_html_response(response, 502)
+    tag, message = re.search(r'(<p\b[^>]*id="translation-availability"[^>]*>)(.*?)</p>', response.text, re.S).groups()
+    assert " hidden" not in tag and "Mock Italian fixtures do not cover The Little Prince" in message
+    assert "English artifacts will be saved" in message
+    assert '<option value="it" selected>' in response.text
+    directory = output_root / "conversations/runs" / extract_run_id(response.text)
+    assert {path.name for path in directory.iterdir()} >= set(EXPECTED_ARTIFACTS)
+    run = ConversationRun.model_validate_json((directory / "run.json").read_bytes())
+    assert run.status == "completed" and run.character_ids == ("sherlock_holmes", "the_little_prince")

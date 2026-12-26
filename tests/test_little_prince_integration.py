@@ -325,9 +325,9 @@ def test_fifth_web_selection_accessibility_and_saved_conversation(tmp_path, slug
     for slug in SLUGS:
         control = re.search(rf'<input\b[^>]*id="character-{slug}"[^>]*>', response.text).group()
         assert ("checked" in control) == (slug in slugs)
-    # The existing four-color palette cycles; visible names/initials retain identity.
+    # The fifth catalog member has its own palette tone in cards and messages.
     card = re.search(r'<label\s+for="character-little_prince"[^>]*>', response.text).group()
-    assert "participant-tone-1" in card
+    assert "participant-tone-5" in card
 
 
 def test_web_keeps_fifth_amplification_rejection_explicit(tmp_path, monkeypatch):

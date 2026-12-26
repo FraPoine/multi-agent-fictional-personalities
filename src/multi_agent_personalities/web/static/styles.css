@@ -329,6 +329,13 @@ body {
     --participant-border: #cec4db;
 }
 
+.participant-tone-5 {
+    --participant-color: #8a3e58;
+    --participant-dark: #672c42;
+    --participant-surface: #f5e8ed;
+    --participant-border: #d8b8c5;
+}
+
 .participant-tone-neutral {
     --participant-color: var(--color-muted);
     --participant-dark: var(--color-ink);
@@ -424,6 +431,18 @@ body {
 .section-rule {
     height: 1px;
     background: var(--border-soft);
+}
+
+.configuration-guidance {
+    margin-top: var(--spacing-sm);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+.configuration-notice {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-left: 3px solid var(--color-secondary);
+    background: var(--surface-secondary);
 }
 
 .form-group {

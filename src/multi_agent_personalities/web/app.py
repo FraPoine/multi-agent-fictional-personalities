@@ -53,8 +53,13 @@ TEMPLATE_DIRECTORY = WEB_DIRECTORY / "templates"
 STATIC_DIRECTORY = WEB_DIRECTORY / "static"
 templates = Jinja2Templates(directory=TEMPLATE_DIRECTORY)
 logger = logging.getLogger(__name__)
-_PALETTE_SIZE = 4
+_PALETTE_SIZE = 5
 _SUPPORTED_CONVERSATION_PROVIDERS = ("mock", "copilot")
+# Presentation guidance for the currently bundled Mock translation fixtures.
+# This does not grant translation eligibility or replace translation validation.
+_MOCK_ITALIAN_CHARACTER_IDS = frozenset({
+    "sherlock_holmes", "hercule_poirot", "professor_layton", "kogoro_mouri",
+})
 DEFAULT_CONVERSATION_TOPIC = "A valuable document disappeared from a locked room."
 _MAX_MODEL_LENGTH = 100
 # Allow only paragraphs, emphasis and breaks. HTML, links and images stay text.
@@ -79,6 +84,8 @@ class CharacterPresentation:
     initials: str
     presentation_class: str
     selected: bool
+    amplification_supported: bool
+    mock_italian_supported: bool
 
 
 @dataclass(frozen=True)
@@ -116,6 +123,8 @@ def _character_presentations(
             initials=_display_initials(config.display_name),
             presentation_class=f"participant-tone-{index % _PALETTE_SIZE + 1}",
             selected=config.slug in selected,
+            amplification_supported=config.character_id in EXPERIMENTAL_CHARACTER_IDS,
+            mock_italian_supported=config.character_id in _MOCK_ITALIAN_CHARACTER_IDS,
         )
         for index, config in enumerate(registry.values())
     )

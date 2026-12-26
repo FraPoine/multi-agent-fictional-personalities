@@ -12,7 +12,7 @@
             <div class="brand-block">
                 <p class="brand-name">{{ page_title }}</p>
                 <p class="brand-description">
-                    Fictional detective conversation simulator
+                    Fictional character conversation simulator
                 </p>
             </div>
             <div class="header-actions">
@@ -30,7 +30,7 @@
             <header class="panel-header">
                 <div>
                     <p class="eyebrow">Conversation configuration</p>
-                    <h1 id="configuration-title">New investigation</h1>
+                    <h1 id="configuration-title">New conversation</h1>
                 </div>
             </header>
 
@@ -41,6 +41,9 @@
                 action="{{ url_for('start_conversation') }}"
                 data-conversation-form
             >
+                {% set selected = available_characters | selectattr('selected') | list %}
+                {% set unsupported_amplification = selected | rejectattr('amplification_supported') | list %}
+                {% set missing_mock_italian = selected | rejectattr('mock_italian_supported') | list %}
                 {% if error_message %}
                     <div class="form-error-summary" role="alert">
                         <h2>Unable to start conversation</h2>
@@ -62,6 +65,9 @@
                                 type="checkbox"
                                 name="characters"
                                 value="{{ character.slug }}"
+                                data-display-name="{{ character.display_name }}"
+                                data-amplification-supported="{{ 'true' if character.amplification_supported else 'false' }}"
+                                data-mock-italian-supported="{{ 'true' if character.mock_italian_supported else 'false' }}"
                                 aria-describedby="characters-help{% if field_errors.get('characters') %} characters-error{% endif %}"
                                 {% if field_errors.get("characters") %}aria-invalid="true"{% endif %}
                                 {% if character.selected %}checked{% endif %}
@@ -96,13 +102,15 @@
 
                 <div class="form-group">
                     <label class="field-label" for="scenario-id">Conversation type</label>
-                    <select class="form-control" id="scenario-id" name="scenario_id">
+                    <select class="form-control" id="scenario-id" name="scenario_id"
+                        aria-describedby="scenario-help scenario-compatibility{% if field_errors.get('scenario') %} scenario-error{% endif %}">
                         <option value=""{% if not scenario_id_value %} selected{% endif %}>Free-topic conversation</option>
                         {% for scenario in scenario_choices %}
                         <option value="{{ scenario.scenario_id }}"{% if scenario_id_value == scenario.scenario_id %} selected{% endif %}>{{ scenario.title }} (v{{ scenario.version }})</option>
                         {% endfor %}
                     </select>
-                    <p class="field-note">Predefined scenarios require exactly three characters.</p>
+                    <p class="field-note" id="scenario-help">Predefined scenarios require exactly three characters. Change your selection explicitly; characters are never removed automatically.</p>
+                    <p class="field-error configuration-guidance" id="scenario-compatibility" role="status" aria-live="polite" aria-atomic="true"{% if not scenario_id_value or selected | length == 3 %} hidden{% endif %}>{% if scenario_id_value and selected | length != 3 %}This scenario requires exactly three characters; {{ selected | length }} are selected. Select three or choose a free-topic conversation.{% endif %}</p>
                     {% for scenario in scenario_choices %}
                     <p data-scenario-background-for="{{ scenario.scenario_id }}"{% if scenario_id_value != scenario.scenario_id %} hidden{% endif %}>{{ scenario.public_background }}</p>
                     {% endfor %}
@@ -114,11 +122,11 @@
                     <label class="field-label" for="evidence-rotation">Evidence rotation</label>
                     <input class="form-control" id="evidence-rotation" name="evidence_rotation" type="number" min="0" step="1" value="{{ evidence_rotation_value }}"{% if not scenario_id_value %} disabled{% endif %}>
                     <p class="field-note">Rotations 0, 1 and 2 move the three evidence packages between participants.</p>
-                    {% if field_errors.get("scenario") %}<p class="field-error">{{ field_errors.get("scenario") }}</p>{% endif %}
+                    {% if field_errors.get("scenario") %}<p class="field-error" id="scenario-error">{{ field_errors.get("scenario") }}</p>{% endif %}
                 </div>
 
                 <div class="form-group">
-                    <label class="field-label" for="topic">Investigation topic</label>
+                    <label class="field-label" for="topic">Conversation topic</label>
                     <textarea
                         class="form-control topic-input"
                         id="topic"
@@ -149,13 +157,14 @@
                         max="12"
                         step="1"
                         value="{{ turn_count_value }}"
-                        aria-describedby="turn-count-help{% if field_errors.get('turn_count') %} turn-count-error{% endif %}"
+                        aria-describedby="turn-count-help turn-recommendation{% if field_errors.get('turn_count') %} turn-count-error{% endif %}"
                         {% if field_errors.get("turn_count") %}aria-invalid="true"{% endif %}
                         required
                     >
                     <p class="field-note" id="turn-count-help">
-                        Choose between 2 and 12 turns.
+                        A turn is one agent message, not a complete round. Choose between 2 and 12 turns.
                     </p>
+                    <p class="field-note configuration-guidance" id="turn-recommendation" role="status" aria-live="polite" aria-atomic="true">{% if selected | length < 2 %}Select at least two characters to see a turn recommendation.{% elif selected | length * 2 <= 12 %}With {{ selected | length }} characters, {{ selected | length * 2 }} turns give each character two messages. Your entered turn count is unchanged.{% else %}Two messages per character would need {{ selected | length * 2 }} turns, above the 12-turn limit. Choose between 2 and 12 turns.{% endif %}</p>
                     {% if field_errors.get("turn_count") %}
                         <p class="field-error" id="turn-count-error">
                             {{ field_errors.get("turn_count") }}
@@ -182,11 +191,13 @@
                 <div class="form-group">
                     <label class="field-label" for="trait-amplification">Trait Amplification</label>
                     <select class="form-control" id="trait-amplification" name="trait_amplification"
-                        {% if field_errors.get("trait_amplification") %}aria-invalid="true" aria-describedby="trait-amplification-error"{% endif %}>
+                        aria-describedby="trait-amplification-help amplification-compatibility{% if field_errors.get('trait_amplification') %} trait-amplification-error{% endif %}"
+                        {% if field_errors.get("trait_amplification") %}aria-invalid="true"{% endif %}>
                         <option value="off"{% if trait_amplification_value == "off" %} selected{% endif %}>Off</option>
                         <option value="behavioral_v1"{% if trait_amplification_value == "behavioral_v1" %} selected{% endif %}>Behavioral V1</option>
                     </select>
-                    <p class="field-note">Behavioral V1 requires authored profiles and compatible Copilot Personas. Mock Personas are incompatible. Behavioral effects remain experimental.</p>
+                    <p class="field-note" id="trait-amplification-help">Behavioral V1 requires compatible Copilot Personas. Supported characters in this catalog: {{ available_characters | selectattr('amplification_supported') | map(attribute='display_name') | join(', ') or 'none' }}. Characters without validated profiles: {{ available_characters | rejectattr('amplification_supported') | map(attribute='display_name') | join(', ') or 'none' }}. Mock Personas are incompatible. Off remains the default; behavioral effects are experimental.</p>
+                    <p class="field-error configuration-guidance" id="amplification-compatibility" role="status" aria-live="polite" aria-atomic="true"{% if trait_amplification_value != 'behavioral_v1' or (provider_value == 'copilot' and not unsupported_amplification) %} hidden{% endif %}>{% if trait_amplification_value == 'behavioral_v1' %}{% if provider_value != 'copilot' %}Behavioral V1 requires Copilot. Select Copilot or choose Off.{% elif unsupported_amplification %}Behavioral V1 has no validated profile for {{ unsupported_amplification | map(attribute='display_name') | join(', ') }}. Deselect unsupported characters or choose Off.{% endif %}{% endif %}</p>
                     {% if field_errors.get("trait_amplification") %}
                     <p class="field-error" id="trait-amplification-error">{{ field_errors.get("trait_amplification") }}</p>
                     {% endif %}
@@ -217,12 +228,13 @@
 
                     <div class="provider-model-group">
                         <label class="field-label" for="output-language">Conversation output language</label>
-                        <select class="form-control" id="output-language" name="output_language" aria-describedby="output-language-help">
+                        <select class="form-control" id="output-language" name="output_language" aria-describedby="output-language-help translation-availability">
                             <option value="en"{% if output_language_value == "en" %} selected{% endif %}>English (original)</option>
                             <option value="it"{% if output_language_value == "it" %} selected{% endif %}>Italian (translation)</option>
                         </select>
                         <p id="output-language-help">Enter the scenario/topic in English. Italian output translates the completed English conversation using one additional request. Input translation is not supported.</p>
-                        <p>Mock Italian output supports only bundled demonstration topics and messages; use Copilot for other content.</p>
+                        <p>Mock Italian output supports only bundled demonstration topics and messages. Copilot translates generated content with an additional provider request; it does not depend on Mock fixtures. Translation can still fail, and the original English artifacts are preserved.</p>
+                        <p class="configuration-guidance configuration-notice" id="translation-availability" role="status" aria-live="polite" aria-atomic="true"{% if provider_value != 'mock' or output_language_value != 'it' or not missing_mock_italian %} hidden{% endif %}>{% if provider_value == 'mock' and output_language_value == 'it' and missing_mock_italian %}Mock Italian fixtures do not cover {{ missing_mock_italian | map(attribute='display_name') | join(', ') }}. You can continue: English artifacts will be saved, but translation will be unavailable. Choose English or Copilot if appropriate; your language selection is unchanged.{% endif %}</p>
                         {% if field_errors.get("output_language") %}
                             <p class="field-error">{{ field_errors.get("output_language") }}</p>
                         {% endif %}
@@ -288,7 +300,7 @@
         >
             <header class="panel-header transcript-header">
                 <div>
-                    <p class="eyebrow">Investigation log</p>
+                    <p class="eyebrow">Conversation log</p>
                     <h2 id="transcript-title">Conversation transcript</h2>
                 </div>
                 {% if conversation_result %}
@@ -310,7 +322,7 @@
                     >Failed</span>
                 {% else %}
                     <span class="status-label" data-transcript-status>
-                        Awaiting case
+                        Awaiting conversation
                     </span>
                 {% endif %}
             </header>
@@ -372,7 +384,7 @@
                         <span class="empty-state-rule" aria-hidden="true"></span>
                         <h3>No conversation yet</h3>
                         <p>
-                            Configure the investigation to prepare a conversation
+                            Configure a conversation
                             between the selected characters.
                         </p>
                     </div>
