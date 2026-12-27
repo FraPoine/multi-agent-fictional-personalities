@@ -70,13 +70,13 @@ def test_web_scenario_generation_saved_view_and_language_switching(client, mode,
     run_dir, = (output / "conversations/runs").iterdir()
     run = load_saved_conversation(output_root=output, run_id=run_dir.name).run
     assert run.scenario_provenance.information_mode == mode
-    assert run.scenario_provenance.evidence_rotation == 1
+    assert run.scenario_provenance.evidence_rotation == (0 if mode == "shared" else 1)
     canonical = {name: (run_dir / name).read_bytes() for name in ("run.json", "messages.jsonl", "transcript.md")}
     for url in (f"/conversations/{run.run_id}", f"/conversations/{run.run_id}?output_language={language}"):
         viewed = browser.get(url)
         assert viewed.status_code == 200
         assert "The Missing Museum Register" in viewed.text
-        assert "Rotation 1" in viewed.text
+        assert f"Rotation {0 if mode == 'shared' else 1}" in viewed.text
         assert 'value="missing_museum_register" selected' in viewed.text
         assert 'value="dialogue_v3" selected' in viewed.text
         for evidence in run.scenario_provenance.scenario_snapshot.distributable_evidence:

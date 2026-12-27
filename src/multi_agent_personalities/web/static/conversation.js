@@ -91,42 +91,54 @@ function initializeConversationLoading() {
 
 initializeConversationLoading();
 
-function initializeModelSelection() {
-    const mode = document.querySelector("#copilot-selection-mode");
-    const model = document.querySelector("#copilot-model");
-    const tier = document.querySelector("#copilot-fusion-tier");
-    if (!mode || !model || !tier) return;
-    const update = () => {
-        model.disabled = mode.value === "fusion";
-        model.required = mode.value === "fixed";
-        tier.disabled = mode.value !== "fusion";
+function initializeConversationSettings() {
+    const form = document.querySelector("[data-conversation-form]");
+    if (!form) return;
+    const control = (id) => form.querySelector(`#${id}`);
+    const scenario = control("scenario-id");
+    const topic = control("topic");
+    const mode = control("information-mode");
+    const rotation = control("evidence-rotation");
+    const provider = control("provider");
+    const selection = control("copilot-selection-mode");
+    const model = control("copilot-model");
+    const tier = control("copilot-fusion-tier");
+    const advanced = control("advanced-settings");
+    if (!scenario || !topic || !mode || !rotation || !provider || !selection || !model || !tier || !advanced) return;
+    const active = (input, groupId, enabled) => {
+        input.disabled = !enabled;
+        control(groupId).hidden = !enabled;
     };
-    mode.addEventListener("change", update);
-    update();
-}
-
-initializeModelSelection();
-
-function initializeScenarioSelection() {
-    const scenario = document.querySelector("#scenario-id");
-    const topic = document.querySelector("#topic");
-    const mode = document.querySelector("#information-mode");
-    const rotation = document.querySelector("#evidence-rotation");
-    if (!scenario || !topic || !mode || !rotation) return;
     const update = () => {
-        const selected = scenario.value !== "";
-        topic.disabled = selected;
-        mode.disabled = !selected;
-        rotation.disabled = !selected;
+        const predefined = scenario.value !== "";
+        const copilot = provider.value === "copilot";
+        active(topic, "topic-group", !predefined);
+        active(mode, "information-group", predefined);
+        active(rotation, "rotation-group", predefined && mode.value === "distributed");
+        active(selection, "copilot-selection-group", copilot);
+        active(tier, "fusion-tier-group", copilot && selection.value === "fusion");
+        // The empty mode retains the existing optional SDK model selection.
+        active(model, "copilot-model-group", copilot && selection.value !== "fusion");
+        model.required = copilot && selection.value === "fixed";
         document.querySelectorAll("[data-scenario-background-for]").forEach((item) => {
             item.hidden = item.dataset.scenarioBackgroundFor !== scenario.value;
         });
+        const inactiveTopic = control("inactive-topic");
+        inactiveTopic.value = topic.value;
+        inactiveTopic.disabled = !predefined;
     };
-    scenario.addEventListener("change", update);
+    [scenario, mode, provider, selection].forEach((input) => input.addEventListener("change", update));
+    topic.addEventListener("input", update);
+    // Native validation also runs before the submit event. Reveal the invalid
+    // control before the browser focuses it, even when details was closed.
+    form.addEventListener("invalid", (event) => {
+        if (advanced.contains(event.target)) advanced.open = true;
+    }, true);
+    window.addEventListener("pageshow", update);
     update();
 }
 
-initializeScenarioSelection();
+initializeConversationSettings();
 
 function conversationGuidance({
     selected, scenarioId, amplification, provider, language, minimumTurns, maximumTurns

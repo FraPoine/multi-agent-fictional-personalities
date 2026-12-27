@@ -114,18 +114,10 @@
                     {% for scenario in scenario_choices %}
                     <p data-scenario-background-for="{{ scenario.scenario_id }}"{% if scenario_id_value != scenario.scenario_id %} hidden{% endif %}>{{ scenario.public_background }}</p>
                     {% endfor %}
-                    <label class="field-label" for="information-mode">Initial information</label>
-                    <select class="form-control" id="information-mode" name="information_mode"{% if not scenario_id_value %} disabled{% endif %}>
-                        <option value="shared"{% if information_mode_value != "distributed" %} selected{% endif %}>Shared — all initial evidence</option>
-                        <option value="distributed"{% if information_mode_value == "distributed" %} selected{% endif %}>Distributed — individually assigned evidence</option>
-                    </select>
-                    <label class="field-label" for="evidence-rotation">Evidence rotation</label>
-                    <input class="form-control" id="evidence-rotation" name="evidence_rotation" type="number" min="0" step="1" value="{{ evidence_rotation_value }}"{% if not scenario_id_value %} disabled{% endif %}>
-                    <p class="field-note">Rotations 0, 1 and 2 move the three evidence packages between participants.</p>
                     {% if field_errors.get("scenario") %}<p class="field-error" id="scenario-error">{{ field_errors.get("scenario") }}</p>{% endif %}
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" id="topic-group"{% if scenario_id_value %} hidden{% endif %}>
                     <label class="field-label" for="topic">Conversation topic</label>
                     <textarea
                         class="form-control topic-input"
@@ -136,6 +128,7 @@
                         aria-describedby="topic-help{% if field_errors.get('topic') %} topic-error{% endif %}"
                         {% if field_errors.get("topic") %}aria-invalid="true"{% endif %}
                     >{{ topic_value }}</textarea>
+                    <input type="hidden" id="inactive-topic" name="inactive_topic" value="{{ topic_value }}"{% if not scenario_id_value %} disabled{% endif %}>
                     <p class="field-note" id="topic-help">
                         The topic begins the selected conversation.
                     </p>
@@ -174,35 +167,6 @@
 
                 <div class="section-rule" aria-hidden="true"></div>
 
-                <div class="form-group">
-                    <label class="field-label" for="prompt-variant">Prompt variant</label>
-                    <select class="form-control" id="prompt-variant" name="prompt_variant"
-                        {% if field_errors.get("prompt_variant") %}aria-invalid="true" aria-describedby="prompt-variant-error"{% endif %}>
-                        {% for variant in prompt_variants %}
-                        <option value="{{ variant }}"{% if prompt_variant_value == variant %} selected{% endif %}>{{ variant }}</option>
-                        {% endfor %}
-                    </select>
-                    <p class="field-note">dialogue_v2 and dialogue_v3 are experimental dialogue strategies.</p>
-                    {% if field_errors.get("prompt_variant") %}
-                    <p class="field-error" id="prompt-variant-error">{{ field_errors.get("prompt_variant") }}</p>
-                    {% endif %}
-                </div>
-
-                <div class="form-group">
-                    <label class="field-label" for="trait-amplification">Trait Amplification</label>
-                    <select class="form-control" id="trait-amplification" name="trait_amplification"
-                        aria-describedby="trait-amplification-help amplification-compatibility{% if field_errors.get('trait_amplification') %} trait-amplification-error{% endif %}"
-                        {% if field_errors.get("trait_amplification") %}aria-invalid="true"{% endif %}>
-                        <option value="off"{% if trait_amplification_value == "off" %} selected{% endif %}>Off</option>
-                        <option value="behavioral_v1"{% if trait_amplification_value == "behavioral_v1" %} selected{% endif %}>Behavioral V1</option>
-                    </select>
-                    <p class="field-note" id="trait-amplification-help">Behavioral V1 requires compatible Copilot Personas. Supported characters in this catalog: {{ available_characters | selectattr('amplification_supported') | map(attribute='display_name') | join(', ') or 'none' }}. Characters without validated profiles: {{ available_characters | rejectattr('amplification_supported') | map(attribute='display_name') | join(', ') or 'none' }}. Mock Personas are incompatible. Off remains the default; behavioral effects are experimental.</p>
-                    <p class="field-error configuration-guidance" id="amplification-compatibility" role="status" aria-live="polite" aria-atomic="true"{% if trait_amplification_value != 'behavioral_v1' or (provider_value == 'copilot' and not unsupported_amplification) %} hidden{% endif %}>{% if trait_amplification_value == 'behavioral_v1' %}{% if provider_value != 'copilot' %}Behavioral V1 requires Copilot. Select Copilot or choose Off.{% elif unsupported_amplification %}Behavioral V1 has no validated profile for {{ unsupported_amplification | map(attribute='display_name') | join(', ') }}. Deselect unsupported characters or choose Off.{% endif %}{% endif %}</p>
-                    {% if field_errors.get("trait_amplification") %}
-                    <p class="field-error" id="trait-amplification-error">{{ field_errors.get("trait_amplification") }}</p>
-                    {% endif %}
-                </div>
-
                 <section class="provider-card" aria-label="Provider configuration">
                     <div class="provider-row">
                         <label class="field-label" for="provider">Provider</label>
@@ -226,59 +190,114 @@
                         </p>
                     {% endif %}
 
-                    <div class="provider-model-group">
-                        <label class="field-label" for="output-language">Conversation output language</label>
-                        <select class="form-control" id="output-language" name="output_language" aria-describedby="output-language-help translation-availability">
-                            <option value="en"{% if output_language_value == "en" %} selected{% endif %}>English (original)</option>
-                            <option value="it"{% if output_language_value == "it" %} selected{% endif %}>Italian (translation)</option>
-                        </select>
-                        <p id="output-language-help">Enter the scenario/topic in English. Italian output translates the completed English conversation using one additional request. Input translation is not supported.</p>
-                        <p>Mock Italian output supports only bundled demonstration topics and messages. Copilot translates generated content with an additional provider request; it does not depend on Mock fixtures. Translation can still fail, and the original English artifacts are preserved.</p>
-                        <p class="configuration-guidance configuration-notice" id="translation-availability" role="status" aria-live="polite" aria-atomic="true"{% if provider_value != 'mock' or output_language_value != 'it' or not missing_mock_italian %} hidden{% endif %}>{% if provider_value == 'mock' and output_language_value == 'it' and missing_mock_italian %}Mock Italian fixtures do not cover {{ missing_mock_italian | map(attribute='display_name') | join(', ') }}. You can continue: English artifacts will be saved, but translation will be unavailable. Choose English or Copilot if appropriate; your language selection is unchanged.{% endif %}</p>
-                        {% if field_errors.get("output_language") %}
-                            <p class="field-error">{{ field_errors.get("output_language") }}</p>
-                        {% endif %}
-                        <label class="field-label" for="copilot-selection-mode">Copilot model selection</label>
-                        <select class="form-control" id="copilot-selection-mode" name="copilot_selection_mode">
-                            <option value=""{% if not copilot_selection_mode_value %} selected{% endif %}>SDK default / existing selection</option>
-                            <option value="fixed"{% if copilot_selection_mode_value == "fixed" %} selected{% endif %}>Fixed model</option>
-                            <option value="fusion"{% if copilot_selection_mode_value == "fusion" %} selected{% endif %}>Copilot Fusion</option>
-                        </select>
-                        <p>Fusion routes automatically and may use different models during a conversation.</p>
-                        {% if field_errors.get("copilot_selection_mode") %}
-                            <p class="field-error">{{ field_errors.get("copilot_selection_mode") }}</p>
-                        {% endif %}
-                        <label class="field-label" for="copilot-fusion-tier">Fusion tier</label>
-                        <select class="form-control" id="copilot-fusion-tier" name="copilot_fusion_tier">
-                            <option value=""{% if not copilot_fusion_tier_value %} selected{% endif %}>Standard (default for Fusion)</option>
-                            {% for tier in ("standard", "high", "max") %}
-                                <option value="{{ tier }}"{% if copilot_fusion_tier_value == tier %} selected{% endif %}>{{ tier | capitalize }}</option>
-                            {% endfor %}
-                        </select>
-                        <label class="field-label" for="copilot-model">
-                            Copilot model <span class="optional-label">Optional</span>
-                        </label>
-                        <input
-                            class="form-control model-input"
-                            id="copilot-model"
-                            name="copilot_model"
-                            type="text"
-                            maxlength="100"
-                            value="{{ copilot_model_value }}"
-                            placeholder="Use SDK default"
-                            aria-describedby="copilot-model-help{% if field_errors.get('copilot_model') %} copilot-model-error{% endif %}"
-                            {% if field_errors.get("copilot_model") %}aria-invalid="true"{% endif %}
-                        >
-                        <p id="copilot-model-help">
-                            Fixed requires a model identifier. Fusion requires no fixed model. Leave both selection and model empty to use the SDK default.
-                        </p>
-                        {% if field_errors.get("copilot_model") %}
-                            <p class="field-error" id="copilot-model-error">
-                                {{ field_errors.get("copilot_model") }}
-                            </p>
-                        {% endif %}
-                    </div>
                 </section>
+
+                <details class="advanced-settings" id="advanced-settings"{% if field_errors.get('output_language') or field_errors.get('trait_amplification') or field_errors.get('prompt_variant') or field_errors.get('scenario') or field_errors.get('copilot_model') or field_errors.get('copilot_selection_mode') %} open{% endif %}>
+                    <summary class="field-label">Advanced settings</summary>
+                    <div class="advanced-settings-body">
+                        <div class="form-group">
+                            <label class="field-label" for="output-language">Conversation output language</label>
+                            <select class="form-control" id="output-language" name="output_language" aria-describedby="output-language-help translation-availability">
+                                <option value="en"{% if output_language_value == "en" %} selected{% endif %}>English (original)</option>
+                                <option value="it"{% if output_language_value == "it" %} selected{% endif %}>Italian (translation)</option>
+                            </select>
+                            <p class="field-note" id="output-language-help">Enter the scenario/topic in English. Italian output translates the completed English conversation using one additional request. Input translation is not supported.</p>
+                            <p class="field-note">Mock Italian output supports only bundled demonstration topics and messages. Copilot translates generated content with an additional provider request; it does not depend on Mock fixtures. Translation can still fail, and the original English artifacts are preserved.</p>
+                            <p class="configuration-guidance configuration-notice" id="translation-availability" role="status" aria-live="polite" aria-atomic="true"{% if provider_value != 'mock' or output_language_value != 'it' or not missing_mock_italian %} hidden{% endif %}>{% if provider_value == 'mock' and output_language_value == 'it' and missing_mock_italian %}Mock Italian fixtures do not cover {{ missing_mock_italian | map(attribute='display_name') | join(', ') }}. You can continue: English artifacts will be saved, but translation will be unavailable. Choose English or Copilot if appropriate; your language selection is unchanged.{% endif %}</p>
+                            {% if field_errors.get("output_language") %}
+                                <p class="field-error">{{ field_errors.get("output_language") }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" for="trait-amplification">Trait Amplification</label>
+                            <select class="form-control" id="trait-amplification" name="trait_amplification"
+                                aria-describedby="trait-amplification-help amplification-compatibility{% if field_errors.get('trait_amplification') %} trait-amplification-error{% endif %}"
+                                {% if field_errors.get("trait_amplification") %}aria-invalid="true"{% endif %}>
+                                <option value="off"{% if trait_amplification_value == "off" %} selected{% endif %}>Off</option>
+                                <option value="behavioral_v1"{% if trait_amplification_value == "behavioral_v1" %} selected{% endif %}>Behavioral V1</option>
+                            </select>
+                            <p class="field-note" id="trait-amplification-help">Behavioral V1 requires compatible Copilot Personas. Supported characters in this catalog: {{ available_characters | selectattr('amplification_supported') | map(attribute='display_name') | join(', ') or 'none' }}. Characters without validated profiles: {{ available_characters | rejectattr('amplification_supported') | map(attribute='display_name') | join(', ') or 'none' }}. Mock Personas are incompatible. Off remains the default; behavioral effects are experimental.</p>
+                            <p class="field-error configuration-guidance" id="amplification-compatibility" role="status" aria-live="polite" aria-atomic="true"{% if trait_amplification_value != 'behavioral_v1' or (provider_value == 'copilot' and not unsupported_amplification) %} hidden{% endif %}>{% if trait_amplification_value == 'behavioral_v1' %}{% if provider_value != 'copilot' %}Behavioral V1 requires Copilot. Select Copilot or choose Off.{% elif unsupported_amplification %}Behavioral V1 has no validated profile for {{ unsupported_amplification | map(attribute='display_name') | join(', ') }}. Deselect unsupported characters or choose Off.{% endif %}{% endif %}</p>
+                            {% if field_errors.get("trait_amplification") %}
+                            <p class="field-error" id="trait-amplification-error">{{ field_errors.get("trait_amplification") }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group">
+                            <label class="field-label" for="prompt-variant">Prompt variant</label>
+                            <select class="form-control" id="prompt-variant" name="prompt_variant"
+                                {% if field_errors.get("prompt_variant") %}aria-invalid="true" aria-describedby="prompt-variant-error"{% endif %}>
+                                {% for variant in prompt_variants %}
+                                <option value="{{ variant }}"{% if prompt_variant_value == variant %} selected{% endif %}>{{ variant }}</option>
+                                {% endfor %}
+                            </select>
+                            <p class="field-note">dialogue_v2 and dialogue_v3 are experimental dialogue strategies.</p>
+                            {% if field_errors.get("prompt_variant") %}
+                            <p class="field-error" id="prompt-variant-error">{{ field_errors.get("prompt_variant") }}</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="form-group" id="information-group"{% if not scenario_id_value %} hidden{% endif %}>
+                            <label class="field-label" for="information-mode">Initial information</label>
+                            <select class="form-control" id="information-mode" name="information_mode"{% if not scenario_id_value %} disabled{% endif %}>
+                                <option value="shared"{% if information_mode_value != "distributed" %} selected{% endif %}>Shared — all initial evidence</option>
+                                <option value="distributed"{% if information_mode_value == "distributed" %} selected{% endif %}>Distributed — individually assigned evidence</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="rotation-group"{% if not scenario_id_value or information_mode_value != "distributed" %} hidden{% endif %}>
+                            <label class="field-label" for="evidence-rotation">Evidence rotation</label>
+                            <input class="form-control" id="evidence-rotation" name="evidence_rotation" type="number" min="0" step="1" value="{{ evidence_rotation_value }}"{% if not scenario_id_value or information_mode_value != "distributed" %} disabled{% endif %}>
+                            <p class="field-note">Rotations 0, 1 and 2 move the three evidence packages between participants.</p>
+                        </div>
+                        <div class="form-group" id="copilot-selection-group"{% if provider_value != "copilot" %} hidden{% endif %}>
+                                <label class="field-label" for="copilot-selection-mode">Copilot model selection</label>
+                                <select class="form-control" id="copilot-selection-mode" name="copilot_selection_mode"{% if provider_value != "copilot" %} disabled{% endif %}>
+                                    <option value=""{% if not copilot_selection_mode_value %} selected{% endif %}>SDK default / existing selection</option>
+                                    <option value="fixed"{% if copilot_selection_mode_value == "fixed" %} selected{% endif %}>Fixed model</option>
+                                    <option value="fusion"{% if copilot_selection_mode_value == "fusion" %} selected{% endif %}>Copilot Fusion</option>
+                                </select>
+                                <p class="field-note">Fusion routes automatically and may use different models during a conversation.</p>
+                                {% if field_errors.get("copilot_selection_mode") %}
+                                    <p class="field-error">{{ field_errors.get("copilot_selection_mode") }}</p>
+                                {% endif %}
+                        </div>
+                        <div class="form-group" id="fusion-tier-group"{% if provider_value != "copilot" or copilot_selection_mode_value != "fusion" %} hidden{% endif %}>
+                                <label class="field-label" for="copilot-fusion-tier">Fusion tier</label>
+                                <select class="form-control" id="copilot-fusion-tier" name="copilot_fusion_tier"{% if provider_value != "copilot" or copilot_selection_mode_value != "fusion" %} disabled{% endif %}>
+                                    <option value=""{% if not copilot_fusion_tier_value %} selected{% endif %}>Standard (default for Fusion)</option>
+                                    {% for tier in ("standard", "high", "max") %}
+                                        <option value="{{ tier }}"{% if copilot_fusion_tier_value == tier %} selected{% endif %}>{{ tier | capitalize }}</option>
+                                    {% endfor %}
+                                </select>
+                        </div>
+                        <div class="form-group" id="copilot-model-group"{% if provider_value != "copilot" or copilot_selection_mode_value == "fusion" %} hidden{% endif %}>
+                                <label class="field-label" for="copilot-model">
+                                    Copilot model
+                                </label>
+                                <input
+                                    class="form-control model-input"
+                                    id="copilot-model"
+                                    name="copilot_model"
+                                    {% if provider_value != "copilot" or copilot_selection_mode_value == "fusion" %}disabled{% endif %}
+                                    {% if provider_value == "copilot" and copilot_selection_mode_value == "fixed" %}required{% endif %}
+                                    type="text"
+                                    maxlength="100"
+                                    value="{{ copilot_model_value }}"
+                                    placeholder="Use SDK default"
+                                    aria-describedby="copilot-model-help{% if field_errors.get('copilot_model') %} copilot-model-error{% endif %}"
+                                    {% if field_errors.get("copilot_model") %}aria-invalid="true"{% endif %}
+                                >
+                                <p class="field-note" id="copilot-model-help">
+                                    Fixed requires a model identifier. Fusion requires no fixed model. Leave both selection and model empty to use the SDK default.
+                                </p>
+                                {% if field_errors.get("copilot_model") %}
+                                    <p class="field-error" id="copilot-model-error">
+                                        {{ field_errors.get("copilot_model") }}
+                                    </p>
+                                {% endif %}
+                        </div>
+                    </div>
+                </details>
 
                 <button
                     type="submit"

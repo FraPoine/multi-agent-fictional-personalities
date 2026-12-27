@@ -1538,3 +1538,27 @@ html.investigation-review-page { min-width: 0; }
 }
 
 .case-card input:disabled + label { opacity: .65; cursor: default; }
+
+/* Native disclosure keeps advanced controls keyboard accessible and submitted. */
+.advanced-settings > summary {
+    display: list-item;
+    cursor: pointer;
+    padding-block: 8px;
+}
+
+.advanced-settings > summary:focus-visible {
+    outline: 3px solid rgb(49 92 76 / 24%);
+    outline-offset: 3px;
+}
+
+.advanced-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding-top: 16px;
+    min-width: 0;
+}
+
+.conversation-form [hidden] {
+    display: none !important;
+}

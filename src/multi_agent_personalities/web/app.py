@@ -253,15 +253,15 @@ def _page_context(
     turn_count: int | str = 6,
     provider: str = "mock",
     copilot_model: str = "",
-    copilot_selection_mode: str = "",
-    copilot_fusion_tier: str = "",
-    prompt_variant: str = "baseline_v1",
+    copilot_selection_mode: str = "fusion",
+    copilot_fusion_tier: str = "standard",
+    prompt_variant: str = "dialogue_v2",
     trait_amplification: str = "off",
     output_language: str = "en",
     conversation_result: ConversationResult | None = None,
     scenario_choices: Sequence[dict[str, object]] = (),
     scenario_id: str = "",
-    information_mode: str = "",
+    information_mode: str = "shared",
     evidence_rotation: int | str = 0,
     field_errors: Mapping[str, str] | None = None,
     error_message: str | None = None,
@@ -565,12 +565,13 @@ def create_app(
         request: Request,
         characters: Annotated[list[str] | None, Form()] = None,
         topic: Annotated[str | None, Form()] = None,
+        inactive_topic: Annotated[str | None, Form()] = None,
         turn_count: Annotated[str | None, Form()] = None,
         provider: Annotated[str | None, Form()] = None,
         copilot_model: Annotated[str | None, Form()] = None,
         copilot_selection_mode: Annotated[str | None, Form()] = None,
         copilot_fusion_tier: Annotated[str | None, Form()] = None,
-        prompt_variant: Annotated[str, Form()] = "baseline_v1",
+        prompt_variant: Annotated[str, Form()] = "dialogue_v2",
         trait_amplification: Annotated[str, Form()] = "off",
         output_language: Annotated[str, Form()] = "en",
         scenario_id: Annotated[str | None, Form()] = None,
@@ -597,7 +598,11 @@ def create_app(
             supported_characters=supported_characters,
         )
         scenario_id = scenario_id or None
-        information_mode = information_mode or None
+        information_mode = information_mode or ("shared" if scenario_id else None)
+        if scenario_id and information_mode == "shared":
+            evidence_rotation = "0"
+        if scenario_id and topic is None and inactive_topic is not None:
+            topic_value = inactive_topic
         request.state.scenario_values = {
             "scenario_id": scenario_id or "", "information_mode": information_mode or "",
             "evidence_rotation": evidence_rotation, "trait_amplification": trait_amplification,

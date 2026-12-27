@@ -795,7 +795,7 @@ def test_copilot_selection_reaches_service_with_normalized_arguments(
         "provider": "copilot",
         "copilot_model": expected_model,
         "output_language": "en",
-        "prompt_variant": "baseline_v1",
+        "prompt_variant": "dialogue_v2",
         "seed": 42,
         "output_root": output_root,
         "project_root": REPOSITORY_ROOT,
@@ -1410,14 +1410,14 @@ def test_conversation_responsive_styles_contract(
     )
 
 
-def test_prompt_selector_defaults_to_baseline(web_client) -> None:
+def test_prompt_selector_defaults_to_dialogue_v2(web_client) -> None:
     client, _ = web_client
     response = client.get("/")
     assert_html_response(response, 200)
     selector = re.search(r'<select[^>]*name="prompt_variant"[^>]*>(.*?)</select>', response.text, re.S)
     assert selector is not None
-    assert '<option value="baseline_v1" selected>baseline_v1</option>' in selector.group(1)
-    assert '<option value="dialogue_v2">dialogue_v2</option>' in selector.group(1)
+    assert '<option value="baseline_v1">baseline_v1</option>' in selector.group(1)
+    assert '<option value="dialogue_v2" selected>dialogue_v2</option>' in selector.group(1)
     assert '<option value="dialogue_v3">dialogue_v3</option>' in selector.group(1)
 
 
@@ -1712,3 +1712,80 @@ def test_mock_italian_warning_preserves_requested_language_and_english_run(web_c
     assert {path.name for path in directory.iterdir()} >= set(EXPECTED_ARTIFACTS)
     run = ConversationRun.model_validate_json((directory / "run.json").read_bytes())
     assert run.status == "completed" and run.character_ids == ("sherlock_holmes", "the_little_prince")
+
+
+def configuration_tag(page, element_id):
+    return re.search(rf'<[^/!][^>]*\bid="{element_id}"[^>]*>', page).group()
+
+
+def test_configuration_order_defaults_and_closed_advanced_settings(web_client):
+    client, _ = web_client
+    page = client.get("/").text
+    advanced = configuration_tag(page, "advanced-settings")
+    assert advanced.startswith("<details ") and " open" not in advanced
+    assert '<summary class="field-label">Advanced settings</summary>' in page
+    positions = [page.index(marker) for marker in (
+        'legend class="field-label">Characters', 'for="scenario-id"', 'id="topic-group"',
+        'for="turn-count"', 'for="provider"', 'id="advanced-settings"', 'data-submit-button',
+    )]
+    assert positions == sorted(positions)
+    body = re.search(r'<details\b.*?</details>', page, re.S).group()
+    for element_id in ("output-language", "trait-amplification", "prompt-variant", "information-mode",
+                       "evidence-rotation", "copilot-selection-mode", "copilot-fusion-tier", "copilot-model"):
+        assert f'id="{element_id}"' in body
+    for element_id, expected in (("output-language", "en"), ("trait-amplification", "off"),
+                                 ("prompt-variant", "dialogue_v2"), ("information-mode", "shared"),
+                                 ("copilot-selection-mode", "fusion"), ("copilot-fusion-tier", "standard")):
+        options = re.search(rf'<select[^>]*id="{element_id}"[^>]*>(.*?)</select>', page, re.S).group(1)
+        assert f'value="{expected}" selected' in options
+    assert 'value="0"' in configuration_tag(page, "evidence-rotation")
+    assert 'value="6"' in configuration_tag(page, "turn-count")
+    for element_id in ("information-mode", "evidence-rotation", "copilot-selection-mode", "copilot-fusion-tier", "copilot-model"):
+        assert " disabled" in configuration_tag(page, element_id)
+    for element_id in ("information-group", "rotation-group", "copilot-selection-group", "fusion-tier-group", "copilot-model-group"):
+        assert " hidden" in configuration_tag(page, element_id)
+    for element_id in ("topic", "output-language", "trait-amplification", "prompt-variant"):
+        assert " disabled" not in configuration_tag(page, element_id)
+    assert " hidden" not in configuration_tag(page, "topic-group")
+
+
+@pytest.mark.parametrize("extra", [
+    {"prompt_variant": "invalid"}, {"output_language": "invalid"},
+    {"trait_amplification": "behavioral_v1"},
+    {"provider": "copilot", "copilot_selection_mode": "fixed", "copilot_model": ""},
+])
+def test_advanced_validation_errors_expand_details(web_client, monkeypatch, extra):
+    client, _ = web_client
+    monkeypatch.setattr(web_module, "run_conversation", lambda **kw: pytest.fail("must not generate"))
+    response = client.post("/conversations", data={**VALID_FORM_DATA, **extra})
+    assert response.status_code == 400
+    assert " open" in configuration_tag(response.text, "advanced-settings")
+    assert TOPIC in response.text
+    if extra.get("copilot_selection_mode") == "fixed":
+        assert 'value="fixed" selected' in response.text
+        assert "required" in configuration_tag(response.text, "copilot-model")
+        assert " disabled" in configuration_tag(response.text, "copilot-fusion-tier")
+
+
+def test_scenario_error_retains_advanced_values_and_inactive_topic(web_client, monkeypatch):
+    client, _ = web_client
+    monkeypatch.setattr(web_module, "run_conversation", lambda **kw: pytest.fail("must not generate"))
+    response = client.post("/conversations", data={
+        **VALID_FORM_DATA, "topic": "", "inactive_topic": "An editable free topic <draft>",
+        "scenario_id": "missing_museum_register", "information_mode": "distributed",
+        "evidence_rotation": "2", "provider": "copilot", "copilot_selection_mode": "fixed",
+        "copilot_model": "chosen-model", "prompt_variant": "dialogue_v3", "output_language": "it",
+    })
+    # The scenario requires three characters; every supported selection survives.
+    assert response.status_code == 400
+    page = response.text
+    assert " open" in configuration_tag(page, "advanced-settings")
+    assert " hidden" in configuration_tag(page, "topic-group")
+    assert " disabled" in configuration_tag(page, "topic")
+    assert "An editable free topic &lt;draft&gt;" in page
+    assert 'value="distributed" selected' in page
+    assert 'value="2"' in configuration_tag(page, "evidence-rotation")
+    assert 'value="dialogue_v3" selected' in page and 'value="it" selected' in page
+    assert 'value="chosen-model"' in configuration_tag(page, "copilot-model")
+    assert " hidden" not in configuration_tag(page, "copilot-model-group")
+    assert " disabled" in configuration_tag(page, "copilot-fusion-tier")

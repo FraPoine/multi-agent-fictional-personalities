@@ -107,3 +107,69 @@ pageshow.forEach((callback) => callback({ persisted: true }));
 check(controls["#translation-availability"].hidden === true);
 check(controls["#output-language"].value === "it");
 console.log(`${checks} JavaScript assertions passed`);
+
+// Exercise contextual visibility and successful-control submission together.
+const settings = Object.fromEntries([
+    ["scenario-id", ""], ["topic", "My editable topic"], ["inactive-topic", ""],
+    ["information-mode", "shared"], ["evidence-rotation", "2"],
+    ["provider", "mock"], ["copilot-selection-mode", "fusion"],
+    ["copilot-model", "my-fixed-model"], ["copilot-fusion-tier", "high"],
+    ["advanced-settings", ""], ...["topic", "information", "rotation", "copilot-selection", "copilot-model", "fusion-tier"].map((id) => [`${id}-group`, ""])
+].map(([id, value]) => [`#${id}`, element(value)]));
+const advanced = settings["#advanced-settings"];
+advanced.open = false;
+advanced.contains = (target) => target === settings["#copilot-model"];
+let invalidHandler;
+const settingsForm = {
+    querySelector: (selector) => settings[selector],
+    addEventListener(type, callback, capture) {
+        if (type === "invalid") { assert.equal(capture, true); invalidHandler = callback; }
+    }
+};
+context.document.querySelector = () => settingsForm;
+context.document.querySelectorAll = () => [];
+context.initializeConversationSettings();
+const get = (id) => settings[`#${id}`];
+const change = (id, value) => { get(id).value = value; get(id).emit("change"); };
+const submitted = () => Object.fromEntries([
+    "topic", "information-mode", "evidence-rotation", "copilot-selection-mode", "copilot-model", "copilot-fusion-tier"
+].filter((id) => !get(id).disabled).map((id) => [id, get(id).value]));
+check(!get("topic-group").hidden && !get("topic").disabled);
+check(get("information-group").hidden && get("rotation-group").hidden);
+check(get("copilot-selection-group").hidden && get("copilot-model-group").hidden && get("fusion-tier-group").hidden);
+assert.deepEqual(submitted(), { topic: "My editable topic" });
+change("scenario-id", "museum");
+check(get("topic-group").hidden && get("topic").disabled);
+check(!get("information-group").hidden && get("rotation-group").hidden);
+check(get("inactive-topic").value === "My editable topic" && !get("inactive-topic").disabled);
+assert.deepEqual(submitted(), { "information-mode": "shared" });
+change("information-mode", "distributed");
+check(!get("rotation-group").hidden);
+check(submitted()["evidence-rotation"] === "2");
+change("information-mode", "shared");
+check(!("evidence-rotation" in submitted()));
+change("information-mode", "distributed");
+check(get("evidence-rotation").value === "2");
+change("scenario-id", "");
+check(get("topic").value === "My editable topic" && !get("topic-group").hidden);
+check(get("information-mode").value === "distributed" && !("information-mode" in submitted()));
+change("provider", "copilot");
+check(!get("copilot-selection-group").hidden && !get("fusion-tier-group").hidden);
+check(get("copilot-model-group").hidden && get("copilot-model").disabled && !get("copilot-model").required);
+check(submitted()["copilot-fusion-tier"] === "high");
+check(!advanced.open); // Closing details never disables active settings.
+change("copilot-selection-mode", "fixed");
+check(!get("copilot-model-group").hidden && get("copilot-model").required);
+check(get("fusion-tier-group").hidden && !("copilot-fusion-tier" in submitted()));
+check(submitted()["copilot-model"] === "my-fixed-model");
+change("provider", "mock");
+check(!get("copilot-model").required && !("copilot-model" in submitted()));
+change("provider", "copilot");
+check(get("copilot-model").value === "my-fixed-model" && get("copilot-selection-mode").value === "fixed");
+change("copilot-selection-mode", "");
+check(!get("copilot-model").disabled && !get("copilot-model").required && get("copilot-fusion-tier").disabled);
+change("copilot-selection-mode", "fusion");
+check(get("copilot-fusion-tier").value === "high" && get("copilot-model").value === "my-fixed-model");
+invalidHandler({ target: get("copilot-model") });
+check(advanced.open);
+console.log(`${checks} JavaScript assertions passed including conditional submission`);
