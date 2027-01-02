@@ -20,3 +20,7 @@ outputs/evaluation/benchmarks/three_personas_bilingual_short_v1/report.md
 *.tmp
 *.swp
 .DS_Store
+
+# Local generated experimental artifacts; protocols and fingerprint inventories stay tracked.
+/outputs/evaluation/individual_behavioral_v1/
+/outputs/evaluation/situated_motivations_v1/
