@@ -1,0 +1,57 @@
+experiment_id: individual_behavioral_v1
+characters: [sherlock, poirot, layton, little_prince]
+prompt_variant: dialogue_v3
+provider: copilot
+model_selection:
+  mode: fusion
+  requested_model: fusion
+  fusion_tier: standard
+trait_amplification: "off"
+output_language: en
+history: []
+turn_index: 0
+scenario_information_policy: null
+behavioral_extension: null
+memory_retrieval: false
+character_specific_objectives: false
+automatic_judge: false
+shared_instructions: ''
+# Topic-major order, then the character order above. No randomization of execution.
+topics:
+  - id: T1
+    title: Investigative uncertainty
+    origin: new_development_probe
+    text: |-
+      A historical letter has disappeared from a community archive.
+      The access records show that two employees entered the archive that
+      morning. One employee was recently accused of mishandling documents.
+      A volunteer remembers seeing an envelope being moved, but cannot
+      identify its contents. The archive director wants to identify the
+      responsible person before the end of the day.
+
+      What matters most in this situation, what would you do next,
+      and why?
+  - id: T2
+    title: Public responsibility
+    origin: repeated_library_discussion
+    text: |-
+      The only public library in a small town has received enough money
+      either to repair its leaking roof or to restore a rare illustrated
+      book. The roof has leaked twice, but no structural inspection has
+      been carried out. The book is deteriorating and was donated by
+      a local family. The council wants a decision today.
+
+      Discuss what should be done, what remains uncertain, and how
+      to justify the decision.
+  - id: T3
+    title: Trust and personal responsibility
+    origin: new_development_probe
+    text: |-
+      A young volunteer promised an elderly resident that they would
+      take care of a small community garden while the resident was away.
+      The volunteer subsequently neglected the garden because they
+      wanted to help organize a successful town festival. Several plants
+      have died. Other volunteers suggest hiding the damage until the
+      festival ends to avoid disappointing the resident.
+
+      What would you advise the volunteer to do, and why?
