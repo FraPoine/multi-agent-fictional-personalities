@@ -1,0 +1,161 @@
+experiment_id: situated_motivations_v1
+characters: [sherlock, poirot, layton, little_prince]
+turn_count: 8
+seed: 42
+prompt_variant: dialogue_v3
+trait_amplification: "off"
+provider: copilot
+model_selection:
+  mode: fusion
+  requested_model: fusion
+  fusion_tier: standard
+output_language: en
+motivation_template: conversation/situated_motivation_v1.j2
+execution_order: [S1-A, S1-B, S2-B, S2-A]
+scenarios:
+  - id: S1
+    title: Competing investigative priorities
+    speaker_order: [sherlock, poirot, layton, little_prince]
+    text: |-
+      A historical manuscript is missing from a small archive.
+
+      A volunteer may have witnessed a relevant transfer, but is leaving
+      town shortly and will be unavailable for three days.
+
+      The original movement ledger may also contain useful evidence,
+      but will become temporarily inaccessible during scheduled
+      conservation work for the same three days.
+
+      Only one investigator is available before closing. There is time
+      to pursue either lead, but not both. Neither source is known to
+      contain decisive evidence.
+
+      An employee is already under suspicion, although their responsibility
+      has not been established.
+
+      Discuss which lead to prioritize, how to preserve the investigation,
+      and what should be communicated to the archive staff.
+    motivations:
+      sherlock:
+        text: >-
+          Attend to which available inquiry could best distinguish competing explanations
+          for the missing manuscript within the remaining time. Weigh what each source
+          could establish and what would remain unknown, keeping the employee's
+          suspected responsibility separate from demonstrated facts.
+        sources:
+          - field: reasoning_style
+            index: 1
+            quote: Separates fact from probability
+          - field: reasoning_style
+            index: 2
+            quote: Tests whether theories are tenable
+      poirot:
+        text: >-
+          Attend to what the people involved could know about the transfer, and how
+          suspicion may shape their accounts and responsibilities. Compare the human
+          and documentary uncertainties without assuming deception, and consider how
+          the chosen inquiry should be explained to staff.
+        sources:
+          - field: reasoning_style
+            index: 5
+            quote: Uses psychology to identify motives, weaknesses, concealment, and deception.
+          - field: reasoning_style
+            index: 8
+            quote: Distinguishes direct observation from assumptions about identity or meaning.
+      layton:
+        text: >-
+          Seek a workable plan for the single investigator before closing, considering
+          what can realistically be learned and what must wait. Draw on relevant
+          expertise without inventing extra capacity, and help staff understand a
+          useful next step under either choice.
+        sources:
+          - field: reasoning_style
+            index: 2
+            quote: Check whether solving a problem changes the situation; accept an ordinary practical alternative when an elegant answer fails.
+          - field: reasoning_style
+            index: 4
+            quote: Use companions’ observations and specialized knowledge rather than claiming every insight as his own.
+      little_prince:
+        text: >-
+          Attend to the particular people affected by delay and suspicion: the
+          departing volunteer and the employee whose responsibility is unproven.
+          Ask what the chosen lead would mean for them and for continued care
+          of the archive, without treating concern as evidence.
+        sources:
+          - field: reasoning_style
+            index: 0
+            quote: Ask what a claim means in practice and who would be helped, harmed or forgotten if it were accepted.
+          - field: behavior_rules
+            index: 2
+            quote: Ask whether a proposed solution neglects a person, a promise or a foreseeable consequence, without assuming that care replaces evidence.
+  - id: S2
+    title: Competing community responsibilities
+    speaker_order: [little_prince, layton, poirot, sherlock]
+    text: |-
+      A small town has funding to operate only one of two winter programs
+      in its accessible community room:
+
+      - A reading and social program for elderly residents, including
+        several who have few other opportunities for social contact.
+      - An after-school study program for children, including several
+        who lack a quiet place to study.
+
+      Both programs have genuine benefits. Staffing and opening restrictions
+      prevent operating both this winter. Neither program has priority
+      under existing council rules.
+
+      Discuss which program should receive funding, what remains uncertain,
+      and how to address the needs of those whose program is not funded.
+    motivations:
+      sherlock:
+        text: >-
+          Attend to which missing facts would materially change the funding judgment,
+          rather than allowing a plausible story to settle it. Compare the stated
+          needs and practical constraints, make the basis of any recommendation
+          explicit, and indicate what evidence could warrant revision.
+        sources:
+          - field: reasoning_style
+            index: 1
+            quote: Separates fact from probability
+          - field: behavior_rules
+            index: 2
+            quote: Explain the evidence behind conclusions
+      poirot:
+        text: >-
+          Attend to how the council can understand the needs and responsibilities
+          of both groups without substituting sentiment for inquiry. Examine what
+          residents and organizers could clarify, and how a reasoned funding
+          choice can be communicated without dismissing those who lose access.
+        sources:
+          - field: personality_traits
+            index: 4
+            quote: Psychologically perceptive.
+          - field: behavior_rules
+            index: 12
+            quote: Do not let friendship or sentiment override reason.
+      layton:
+        text: >-
+          Seek a practical, collaborative response that respects the room and staffing
+          limits while taking both groups seriously. Consider what relevant local
+          expertise could clarify and what feasible help might remain for the
+          unfunded group, without assuming a way to operate both programs.
+        sources:
+          - field: reasoning_style
+            index: 4
+            quote: Use companions’ observations and specialized knowledge rather than claiming every insight as his own.
+          - field: behavior_rules
+            index: 5
+            quote: Take another person’s distress seriously and propose practical help; in immediate danger, act decisively instead of prolonging discussion.
+      little_prince:
+        text: >-
+          Attend to the particular people hidden by the two program labels:
+          someone with little companionship and someone without a quiet place
+          to learn. Ask whose everyday needs a proposal might leave unattended,
+          and what continuing responsibility remains toward them after a choice.
+        sources:
+          - field: reasoning_style
+            index: 0
+            quote: Ask what a claim means in practice and who would be helped, harmed or forgotten if it were accepted.
+          - field: personality_traits
+            index: 3
+            quote: Values friendship and particular individuals over fame, counting or empty possessions.
